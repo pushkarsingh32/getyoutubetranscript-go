@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"strconv"
+	"strings"
 )
 
 // SearchOptions are the optional parameters of Search.
@@ -118,6 +119,34 @@ func (c *Client) Comments(ctx context.Context, video, continuation string) (*Com
 	setIf(q, "continuation", continuation)
 	var out CommentsPage
 	if err := c.get(ctx, "/video/comments", q, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetCredits returns the credit balance and plan of the account behind the
+// API key. The call itself costs no credits.
+func (c *Client) GetCredits(ctx context.Context) (*Credits, error) {
+	var out Credits
+	if err := c.get(ctx, "/credits", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// TranscriptLanguages lists the caption languages a video offers, so one can
+// be picked before calling GetTranscript. video is a YouTube URL or an
+// 11-character video ID.
+//
+// A video with captions turned off is not an error: the result has an empty
+// Languages list and a nil DefaultLanguageCode. That answer is charged like
+// any other successful call.
+func (c *Client) TranscriptLanguages(ctx context.Context, video string) (*TranscriptLanguages, error) {
+	if strings.TrimSpace(video) == "" {
+		return nil, errMissing("video")
+	}
+	var out TranscriptLanguages
+	if err := c.get(ctx, "/transcript/languages", url.Values{"v": {video}}, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

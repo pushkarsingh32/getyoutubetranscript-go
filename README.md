@@ -2,7 +2,7 @@
 
 A small Go client for the [GetYouTubeTranscript](https://getyoutubetranscript.com) API. Standard library only.
 
-It covers transcripts (with timestamps, translation and AI transcripts), YouTube search, playlist and channel video lists, video details, comments, and batches of up to 100 videos.
+It covers transcripts (with timestamps, translation and AI transcripts), a video's caption languages, YouTube search, playlist and channel video lists, video details, comments, batches of up to 100 videos, and the credit balance of your key.
 
 Full API reference: [getyoutubetranscript.com/docs](https://getyoutubetranscript.com/docs).
 
@@ -63,6 +63,41 @@ t, err := client.GetTranscriptWait(ctx, "dQw4w9WgXcQ", &gyt.TranscriptOptions{Mo
 If you would rather poll yourself, `GetTranscript` returns a `*gyt.JobPendingError` while the job runs. Pass its `Job.ID` to `GetTranscriptJob`.
 
 `GetTranscriptWait` retries temporary poll errors (429, 502, 503, 504) until the context ends. A failed job is final and ends the wait at once: the API answers it with an error status such as 502 `AI_FAILED` and the job in the body. If the wait ends early, the error is a `*gyt.JobWaitError`: `gyt.JobID(err)` returns the job ID so you can read the result later with `GetTranscriptJob`, and `errors.Is(err, context.DeadlineExceeded)` still works.
+
+### Caption languages of a video
+
+`TranscriptLanguages` lists the caption languages a video offers, so you can pick one before calling `GetTranscript`:
+
+```go
+langs, err := client.TranscriptLanguages(ctx, "dQw4w9WgXcQ")
+if err != nil {
+	log.Fatal(err)
+}
+for _, l := range langs.Languages {
+	fmt.Println(l.LanguageCode, l.Name, l.CaptionType) // CaptionType is "manual" or "auto"
+}
+if langs.DefaultLanguageCode != nil {
+	fmt.Println("default:", *langs.DefaultLanguageCode)
+}
+```
+
+Pass a `LanguageCode` as `Lang` to `GetTranscript`. `DefaultLanguageCode` is the language `GetTranscript` returns when no `Lang` is given.
+
+A video with captions turned off is a success, not an error: `Languages` is empty and `DefaultLanguageCode` is nil. An empty list is charged too.
+
+### Credit balance
+
+`GetCredits` returns what the key has left, its plan and its rate limit. The call itself is free:
+
+```go
+credits, err := client.GetCredits(ctx)
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(credits.TotalCreditsLeft, credits.Plan, credits.RateLimitPerMinute)
+```
+
+`TotalCreditsLeft` is `PlanCreditsLeft` plus `TopupCreditsLeft`. Check `TotalCreditsLeft` to see whether the key is out of credits.
 
 ### Search, lists, comments and batches
 

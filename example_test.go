@@ -66,6 +66,32 @@ func ExampleClient_CreateBatch() {
 	fmt.Println(page.Status, page.Succeeded, page.Failed)
 }
 
+func ExampleClient_GetCredits() {
+	client := gyt.New(os.Getenv("GYT_API_KEY"))
+
+	credits, err := client.GetCredits(context.Background())
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(credits.TotalCreditsLeft, credits.Plan, credits.RateLimitPerMinute)
+}
+
+func ExampleClient_TranscriptLanguages() {
+	client := gyt.New(os.Getenv("GYT_API_KEY"))
+
+	langs, err := client.TranscriptLanguages(context.Background(), "dQw4w9WgXcQ")
+	if err != nil {
+		log.Fatal(err)
+	}
+	if len(langs.Languages) == 0 {
+		fmt.Println("captions are turned off")
+		return
+	}
+	for _, l := range langs.Languages {
+		fmt.Println(l.LanguageCode, l.Name, l.CaptionType)
+	}
+}
+
 func ExampleIsRateLimited() {
 	client := gyt.New(os.Getenv("GYT_API_KEY"))
 

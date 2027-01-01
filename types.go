@@ -184,6 +184,45 @@ type CommentsPage struct {
 	ContinuationToken string    `json:"continuation_token"`
 }
 
+// Credits is the credit balance and plan of the account behind the API key.
+type Credits struct {
+	// PlanCreditsLeft is what is left of this billing period's plan allowance.
+	PlanCreditsLeft int `json:"plan_credits_left"`
+	// TopupCreditsLeft is what is left of purchased top-ups. They are spent
+	// only after the plan allowance is used up.
+	TopupCreditsLeft int `json:"topup_credits_left"`
+	// TotalCreditsLeft is PlanCreditsLeft plus TopupCreditsLeft: what the key
+	// can still spend. Check this one to see whether the key is out of credits.
+	TotalCreditsLeft int `json:"total_credits_left"`
+	// Plan is the plan the account is on, "free" when it has none.
+	Plan string `json:"plan"`
+	// RateLimitPerMinute is how many requests the key may make per minute.
+	RateLimitPerMinute int `json:"rate_limit_per_minute"`
+}
+
+// TranscriptLanguage is one caption language a video offers.
+type TranscriptLanguage struct {
+	// LanguageCode is the code to pass as TranscriptOptions.Lang.
+	LanguageCode string `json:"language_code"`
+	// Name is a display name for the track, for example "English" or
+	// "Korean (auto-generated)".
+	Name string `json:"name"`
+	// CaptionType is "manual" for captions the creator uploaded and "auto"
+	// for YouTube's automatic captions.
+	CaptionType string `json:"caption_type"`
+}
+
+// TranscriptLanguages is the list of caption languages of one video.
+type TranscriptLanguages struct {
+	VideoID string `json:"video_id"`
+	// DefaultLanguageCode is the language GetTranscript returns when no Lang
+	// is given. It is nil when the video has captions turned off.
+	DefaultLanguageCode *string `json:"default_language_code"`
+	// Languages has one entry per language and caption type. It is empty
+	// when the video has captions turned off.
+	Languages []TranscriptLanguage `json:"languages"`
+}
+
 // Batch is the status of a batch of transcripts.
 type Batch struct {
 	ID string `json:"batch_id"`
