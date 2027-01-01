@@ -62,7 +62,7 @@ t, err := client.GetTranscriptWait(ctx, "dQw4w9WgXcQ", &gyt.TranscriptOptions{Mo
 
 If you would rather poll yourself, `GetTranscript` returns a `*gyt.JobPendingError` while the job runs. Pass its `Job.ID` to `GetTranscriptJob`.
 
-`GetTranscriptWait` retries temporary poll errors (429, 502, 503, 504) until the context ends. If the wait ends early, the error is a `*gyt.JobWaitError`: `gyt.JobID(err)` returns the job ID so you can read the result later with `GetTranscriptJob`, and `errors.Is(err, context.DeadlineExceeded)` still works.
+`GetTranscriptWait` retries temporary poll errors (429, 502, 503, 504) until the context ends. A failed job is final and ends the wait at once: the API answers it with an error status such as 502 `AI_FAILED` and the job in the body. If the wait ends early, the error is a `*gyt.JobWaitError`: `gyt.JobID(err)` returns the job ID so you can read the result later with `GetTranscriptJob`, and `errors.Is(err, context.DeadlineExceeded)` still works.
 
 ### Search, lists, comments and batches
 

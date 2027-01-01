@@ -139,7 +139,9 @@ func (c *Client) GetTranscriptJob(ctx context.Context, jobID string, timestamps 
 // WaitForTranscriptJob polls GetTranscriptJob until the job finishes or the
 // context ends. interval is the wait between polls; zero uses 5 seconds, the
 // API's suggested interval. Temporary poll errors (429, 502, 503, 504) are
-// retried until the context ends.
+// retried until the context ends. A failed job is final: the API answers it
+// with an error status such as 502 AI_FAILED and the job in the body, and the
+// wait returns at once.
 //
 // Any error is returned as a *JobWaitError that carries the job ID and wraps
 // the cause, so the job can still be read later with GetTranscriptJob.
@@ -157,7 +159,7 @@ func (c *Client) WaitForTranscriptJob(ctx context.Context, jobID string, timesta
 		var apiErr *APIError
 		switch {
 		case asPending(err, &pending):
-		case errors.As(err, &apiErr) && isTransient(apiErr.Status):
+		case errors.As(err, &apiErr) && isTransient(apiErr.Status) && !isFailedJob(apiErr):
 			if apiErr.RetryAfter > 0 {
 				wait = apiErr.RetryAfter
 			}
@@ -176,6 +178,13 @@ func isTransient(status int) bool {
 		return true
 	}
 	return false
+}
+
+// isFailedJob reports whether an error answer is the job's final failure
+// rather than a temporary problem. The API answers a failed job with its
+// error status (502 AI_FAILED, for example) and the job in the body.
+func isFailedJob(e *APIError) bool {
+	return e.Code == "AI_FAILED" || (e.Job != nil && e.Job.Status == "failed")
 }
 
 func wrapWait(jobID string, err error) error {

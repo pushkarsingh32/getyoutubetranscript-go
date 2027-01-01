@@ -171,3 +171,45 @@ func contains(s, sub string) bool {
 	}
 	return false
 }
+
+// A failed job is answered with its error status (502 AI_FAILED, or 503 for a
+// job that failed upstream) and the job in the body. That is final: the wait
+// must stop at once instead of polling until the context ends.
+func TestWaitStopsOnFailedJobAnsweredAs5xx(t *testing.T) {
+	cases := []struct {
+		status int
+		code   string
+	}{{502, "AI_FAILED"}, {503, "UPSTREAM_UNAVAILABLE"}}
+	for _, tc := range cases {
+		var n atomic.Int32
+		c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+			n.Add(1)
+			writeJSON(w, tc.status, `{"success":false,"code":"`+tc.code+`","message":"The transcript could not be generated. You were not charged.","job":{"job_id":"j1","status":"failed","video_id":"v","credits_charged":0,"poll_interval_seconds":5,"error":{"code":"`+tc.code+`","message":"no"}}}`)
+		})
+		ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+		_, err := c.WaitForTranscriptJob(ctx, "j1", false, time.Millisecond)
+		cancel()
+		var api *APIError
+		if id, ok := JobID(err); !ok || id != "j1" || !errors.As(err, &api) || api.Code != tc.code || errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("status %d: got %v", tc.status, err)
+		}
+		if got := n.Load(); got != 1 {
+			t.Fatalf("status %d: %d requests, want 1", tc.status, got)
+		}
+	}
+}
+
+// AI_FAILED without a job in the body is final too.
+func TestWaitStopsOnAIFailedWithoutJob(t *testing.T) {
+	var n atomic.Int32
+	c := newTestClient(t, func(w http.ResponseWriter, r *http.Request) {
+		n.Add(1)
+		writeJSON(w, 502, `{"success":false,"code":"AI_FAILED","message":"no"}`)
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancel()
+	_, err := c.WaitForTranscriptJob(ctx, "j1", false, time.Millisecond)
+	if errors.Is(err, context.DeadlineExceeded) || n.Load() != 1 {
+		t.Fatalf("got %v after %d requests", err, n.Load())
+	}
+}
