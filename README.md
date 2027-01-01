@@ -6,6 +6,8 @@ It covers transcripts (with timestamps, translation and AI transcripts), a video
 
 Full API reference: [getyoutubetranscript.com/docs](https://getyoutubetranscript.com/docs).
 
+Setup guide with examples: [getyoutubetranscript.com/integrations/go](https://getyoutubetranscript.com/integrations/go)
+
 ## Install
 
 ```
