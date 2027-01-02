@@ -16,6 +16,13 @@ type Transcript struct {
 	// RequestedLanguage.
 	LanguageCode      string `json:"language_code"`
 	RequestedLanguage string `json:"requested_language"`
+	// OriginalLanguage is the language spoken in the video. Another code than
+	// LanguageCode means the text is a dub or a translation. It is empty when
+	// YouTube does not say, or when the choice of captions did not depend on it.
+	OriginalLanguage string `json:"original_language,omitempty"`
+	// AutomaticCaptionLanguages is set only when the text is automatic captions
+	// and the video has them in several languages: it is then probably dubbed.
+	AutomaticCaptionLanguages []string `json:"automatic_caption_languages,omitempty"`
 	// TranslatedTo is set only when a translation was requested.
 	TranslatedTo string `json:"translated_to,omitempty"`
 	// CaptionType is "manual", "auto" or "ai". It is empty when unknown.

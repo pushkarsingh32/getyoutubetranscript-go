@@ -22,7 +22,7 @@ import (
 const DefaultBaseURL = "https://getyoutubetranscript.com/api/v1"
 
 // Version is the version of this library, sent in the User-Agent header.
-const Version = "0.2.0"
+const Version = "0.2.1"
 
 // Client calls the GetYouTubeTranscript API. Use New to create one. A Client
 // is safe for concurrent use.

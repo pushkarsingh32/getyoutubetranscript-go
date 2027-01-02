@@ -12,7 +12,8 @@ const MaxBatchVideos = 100
 
 // BatchOptions are the optional parameters of CreateBatch.
 type BatchOptions struct {
-	// Language is the caption language code. Empty uses the API default.
+	// Language is the caption language code, or LangOriginal for the language
+	// spoken in each video. Empty uses the API default, English.
 	Language string `json:"language,omitempty"`
 	// Timestamps adds per-line segments to each result.
 	Timestamps bool `json:"timestamps,omitempty"`

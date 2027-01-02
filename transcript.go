@@ -8,6 +8,10 @@ import (
 	"time"
 )
 
+// LangOriginal asks for the language spoken in the video, not a dub or a
+// translation. Use it as TranscriptOptions.Lang or BatchOptions.Language.
+const LangOriginal = "original"
+
 // Transcript modes for TranscriptOptions.Mode.
 const (
 	// ModeNative returns captions only. It is the default.
@@ -23,8 +27,8 @@ const (
 // TranscriptOptions are the optional parameters of GetTranscript. A nil
 // *TranscriptOptions uses the defaults.
 type TranscriptOptions struct {
-	// Lang is a caption language code such as "en" or "es". Empty uses the
-	// API default.
+	// Lang is a caption language code such as "en" or "es", or LangOriginal.
+	// Empty uses the API default, English.
 	Lang string
 	// Timestamps adds per-line Segments to the result.
 	Timestamps bool

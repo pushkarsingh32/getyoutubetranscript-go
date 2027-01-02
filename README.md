@@ -51,6 +51,20 @@ func main() {
 
 `video` can be a watch URL, a youtu.be or Shorts link, or an 11-character video ID. Set `Translate: "es"` to translate the transcript.
 
+### The language spoken in the video
+
+The default is English, so a Spanish talk with English captions comes back as the English translation, and a dubbed video as the dub. Use `LangOriginal` to get the speaker's own words without knowing the language:
+
+```go
+t, err := client.GetTranscript(ctx, "NPE7i8wuupk", &gyt.TranscriptOptions{Lang: gyt.LangOriginal})
+if err != nil {
+	log.Fatal(err)
+}
+fmt.Println(t.LanguageCode) // "es"; without Lang it is "en"
+```
+
+It works in batches too (`BatchOptions.Language`). If the spoken language has no captions, you get the best track there is, so check `LanguageCode`. When YouTube says which language is spoken, `OriginalLanguage` holds it.
+
 ### Videos with no captions
 
 `ModeAuto` uses captions when the video has them and otherwise makes an AI transcript from the audio. That can take a while, so use `GetTranscriptWait`, which polls until the job is done:

@@ -380,7 +380,7 @@ func TestUserAgentCarriesTheVersion(t *testing.T) {
 	if want := "getyoutubetranscript-go/" + Version; got != want {
 		t.Fatalf("User-Agent = %q, want %q", got, want)
 	}
-	if Version != "0.2.0" {
+	if Version != "0.2.1" {
 		t.Fatalf("Version = %q: set it to the tag being released", Version)
 	}
 }
